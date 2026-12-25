@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>丸源ラーメン お品書き</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Serif JP & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif JP"', 'serif'],
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                    },
+                    colors: {
+                        washi: '#FAF7F0',
+                        charcoal: '#1E1D1B',
+                        'charcoal-light': '#2E2C29',
+                        noren: '#B82925',
+                        'noren-dark': '#921E1B',
+                        gold: '#C59B27',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 和紙風の微細なテクスチャ背景 */
+        body {
+            background-color: #FAF7F0;
+            background-image: radial-gradient(rgba(30, 29, 27, 0.04) 1px, transparent 0);
+            background-size: 20px 20px;
+            color: #1E1D1B;
+            font-family: 'Noto Sans JP', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* スクロールバー非表示（タブ用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* トグルスイッチのカスタムアニメーション */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #B82925;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #B82925;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ヘッダー（暖簾・看板イメージ） -->
+    <header class="bg-charcoal text-washi relative overflow-hidden border-b-4 border-noren shadow-lg">
+        <!-- 背景の控えめな和柄アクセント -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: repeating-linear-gradient(45deg, #B82925 0, #B82925 2px, transparent 0, transparent 24px);"></div>
+        
+        <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10 relative z-10 flex flex-col items-center text-center">
+            <div class="inline-flex items-center justify-center px-3 py-1 mb-3 border border-gold/60 text-gold text-xs sm:text-sm tracking-[0.25em] rounded-full">
+                熟成醤油ラーメン
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-black tracking-[0.15em] flex items-center gap-3">
+                <span class="inline-block w-3 h-3 bg-noren rotate-45"></span>
+                丸源ラーメン
+                <span class="inline-block w-3 h-3 bg-noren rotate-45"></span>
+            </h1>
+            <p class="mt-3 font-serif text-lg sm:text-xl tracking-[0.3em] text-washi/85 border-t border-washi/20 pt-3 px-6">
+                お品書き
+            </p>
+        </div>
+    </header>
+
+    <!-- スティッキーナビゲーション（検索バー・価格表示スイッチ・カテゴリータブ） -->
+    <nav class="sticky top-0 z-30 bg-washi/95 backdrop-blur-md border-b border-charcoal/15 shadow-sm">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-3 space-y-3">
+            
+            <!-- 上段：検索バー & 価格表示トグルスイッチ -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto">
+                <!-- 検索バー -->
+                <div class="relative w-full sm:flex-1">
+                    <svg class="w-5 h-5 text-charcoal/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+                    </svg>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="メニュー名で検索（例：肉そば、餃子、塩…）" 
+                        class="w-full pl-11 pr-10 py-2 bg-white border border-charcoal/20 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-noren/40 focus:border-noren transition-all shadow-inner"
+                    >
+                    <button 
+                        id="clearSearch" 
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-charcoal/40 hover:text-noren p-1"
+                        aria-label="検索をクリア"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 価格表示トグルスイッチ -->
+                <div class="flex items-center gap-2.5 bg-white px-4 py-1.5 rounded-full border border-charcoal/15 shadow-sm shrink-0">
+                    <span class="text-xs font-bold text-charcoal/80 tracking-wide">価格表示</span>
+                    <button 
+                        type="button" 
+                        id="priceToggleBtn"
+                        role="switch" 
+                        aria-checked="false"
+                        class="relative inline-flex h-6 w-11 items-center rounded-full bg-charcoal/25 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-noren/40"
+                    >
+                        <span id="priceToggleKnob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 translate-x-1"></span>
+                    </button>
+                    <span id="priceToggleState" class="text-[11px] font-bold text-charcoal/50 w-7 text-center">OFF</span>
+                </div>
+            </div>
+
+            <!-- カテゴリータブ -->
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:justify-center">
+                <!-- JavaScriptで動的に生成 -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 sm:py-10">
+        <!-- 検索結果・件数表示 -->
+        <div id="statusBar" class="hidden mb-6 text-center text-sm text-charcoal/70 font-medium"></div>
+
+        <!-- メニューリスト描画エリア -->
+        <div id="menuContainer" class="space-y-10"></div>
+
+        <!-- 該当なし表示 -->
+        <div id="emptyState" class="hidden py-16 text-center bg-white/70 border border-dashed border-charcoal/20 rounded-2xl">
+            <p class="font-serif text-lg text-charcoal/80 mb-2">該当するメニューが見つかりませんでした</p>
+            <p class="text-sm text-charcoal/50 mb-4">別のキーワードでお試しいただくか、カテゴリーを「すべて」に戻してください。</p>
+            <button id="resetAllBtn" class="px-5 py-2 bg-noren text-white text-sm font-medium rounded-full hover:bg-noren-dark transition-colors shadow">
+                すべてのメニューを表示
+            </button>
+        </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-charcoal text-washi/80 border-t-4 border-noren mt-12">
+        <div class="max-w-5xl mx-auto px-4 py-8 text-center space-y-2">
+            <p class="font-serif text-base tracking-[0.2em] text-washi">丸源ラーメン お品書き</p>
+            <p class="text-xs leading-relaxed text-washi/65 max-w-xl mx-auto">
+                ※店舗により取り扱いメニューや価格が異なる場合や、期間限定メニューが入れ替わる場合があります。
+            </p>
+        </div>
+    </footer>
+
+    <!-- パスワード入力モーダルダイアログ -->
+    <div id="passwordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-charcoal/60 backdrop-blur-sm p-4">
+        <div class="bg-washi border-2 border-charcoal/20 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all">
+            <div class="bg-charcoal text-washi px-6 py-4 border-b-2 border-noren flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold tracking-wider">パスワード入力</h3>
+                <button id="closeModalBtn" class="text-washi/70 hover:text-white transition-colors" aria-label="閉じる">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="passwordForm" class="p-6 space-y-4">
+                <p class="text-sm text-charcoal/80 leading-relaxed">
+                    価格を表示するにはパスワードを入力してください。
+                </p>
+                <div>
+                    <input 
+                        type="password" 
+                        id="passwordInput" 
+                        placeholder="パスワードを入力" 
+                        autocomplete="off"
+                        class="w-full px-4 py-2.5 bg-white border border-charcoal/25 rounded-xl text-center text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-noren/40 focus:border-noren transition-all"
+                    >
+                    <p id="passwordError" class="hidden text-xs text-noren font-bold mt-2 text-center">
+                        パスワードが正しくありません。
+                    </p>
+                </div>
+                <div class="flex items-center gap-3 pt-2">
+                    <button 
+                        type="button" 
+                        id="cancelPasswordBtn"
+                        class="flex-1 py-2.5 rounded-xl border border-charcoal/20 text-sm font-bold text-charcoal/70 hover:bg-charcoal/5 transition-colors"
+                    >
+                        キャンセル
+                    </button>
+                    <button 
+                        type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-noren text-white text-sm font-bold hover:bg-noren-dark transition-colors shadow-md"
+                    >
+                        解除して表示
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- トップへ戻るボタン -->
+    <button 
+        id="scrollTopBtn" 
+        class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-charcoal/90 text-washi shadow-lg border border-gold/40 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 hover:bg-noren"
+        aria-label="ページの先頭へ戻る"
+    >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/>
+        </svg>
+    </button>
+
+    <script>
+        // 価格表示解除用パスワード
+        const CORRECT_PASSWORD = '20270101';
+
+        // メニューデータ（価格データ付き・個別項目に分割済み）
+        const MENU_DATA = [
+            {
+                id: 'ramen',
+                title: '肉そば・ラーメン',
+                shortTitle: '肉そば・ラーメン',
+                subgroups: [
+                    {
+                        name: '肉そば（熟成醤油）',
+                        items: [
+                            { name: '熟成醤油ラーメン 肉そば', price: '792円', badge: '看板' },
+                            { name: '味玉肉そば', price: '968円' },
+                            { name: '野菜肉そば', price: '968円' },
+                            { name: 'ねぎ肉そば', price: '968円' },
+                            { name: '辛肉そば（3辛）', price: '968円', badge: '辛', badgeType: 'spicy' }
+                        ]
+                    },
+                    {
+                        name: '熟成醤油とんこつ',
+                        items: [
+                            { name: '醤油とんこつ 白', price: '825円' },
+                            { name: '醤油とんこつ 白（ドッカンねぎ）', price: '1,001円' },
+                            { name: '醤油とんこつ 白（チャーシュー麺）', price: '1,089円' },
+                            { name: '醤油とんこつ 黒', price: '869円' },
+                            { name: '醤油とんこつ 黒（ドッカンねぎ）', price: '1,045円' },
+                            { name: '醤油とんこつ 黒（チャーシュー麺）', price: '1,133円' },
+                            { name: '醤油とんこつ 赤（3辛）', price: '869円', badge: '辛', badgeType: 'spicy' },
+                            { name: '醤油とんこつ 赤（3辛・ドッカンねぎ）', price: '1,045円', badge: '辛', badgeType: 'spicy' },
+                            { name: '醤油とんこつ 赤（3辛・チャーシュー麺）', price: '1,133円', badge: '辛', badgeType: 'spicy' }
+                        ]
+                    },
+                    {
+                        name: '熟成醤油ラーメン・油そば',
+                        items: [
+                            { name: '熟成醤油ラーメン', price: '759円' },
+                            { name: 'ねぎ醤油ラーメン', price: '935円' },
+                            { name: '熟成醤油チャーシュー麺', price: '1,023円' },
+                            { name: '熟成醤油 油そば', price: '1,023円' }
+                        ]
+                    },
+                    {
+                        name: '塩・味噌',
+                        items: [
+                            { name: '磯海苔塩ラーメン', price: '803円' },
+                            { name: '柚子ねぎ塩ラーメン', price: '924円' },
+                            { name: '熟成味噌ラーメン', price: '913円' },
+                            { name: '味噌バターコーンラーメン', price: '1,089円' }
+                        ]
+                    },
+                    {
+                        name: 'つけ麺',
+                        items: [
+                            { name: '肉そばつけ麺', price: '1,078円' },
+                            { name: '辛肉そばつけ麺（3辛）', price: '1,210円', badge: '辛', badgeType: 'spicy' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'topping',
+                title: 'トッピング',
+                shortTitle: 'トッピング',
+                items: [
+                    { name: '麺大盛', price: '143円' },
+                    { name: '替え玉', price: '165円' },
+                    { name: 'チャーシュー（2枚）', price: '209円' },
+                    { name: 'ドッカンねぎ', price: '176円' },
+                    { name: '味玉', price: '176円' },
+                    { name: '極太メンマ', price: '110円' },
+                    { name: '野沢菜醤', price: '55円' }
+                ],
+                note: '※油そば専用のトッピング（玉ねぎ増し、青ネギ増し、専用温玉、肉増しなど）も用意されています。'
+            },
+            {
+                id: 'side',
+                title: '餃子・からあげ・ご飯・おつまみ',
+                shortTitle: '餃子・ご飯・一品',
+                items: [
+                    { name: '丸源餃子（6個）', price: '385円' },
+                    { name: '鉄板玉子チャーハン（小）', price: '429円', badge: '人気' },
+                    { name: '鉄板玉子チャーハン（中）', price: '539円', badge: '人気' },
+                    { name: 'おいしいからあげ', price: '473円' },
+                    { name: '一味旨辛しょうゆ ピリからあげ（1辛）', price: '473円', badge: '辛', badgeType: 'spicy' },
+                    { name: '温玉ごはん', price: '275円' },
+                    { name: '温玉チャーシューごはん', price: '407円' },
+                    { name: '白ご飯（小）', price: '165円' },
+                    { name: '白ご飯（中）', price: '220円' },
+                    { name: '白ご飯（大）', price: '275円' },
+                    { name: 'フライドポテト', price: '253円' },
+                    { name: '枝豆', price: '209円' },
+                    { name: '晩酌セット（枝豆・極太メンマ）', price: '165円', note: '※お酒1杯につき1皿注文可' }
+                ]
+            },
+            {
+                id: 'set',
+                title: 'セットメニュー（ラーメンへの追加）',
+                shortTitle: 'セット',
+                items: [
+                    { name: 'チャーハンセット', price: '＋297円', priceNote: '平日17時までは＋242円、チャーハン増量無料' },
+                    { name: 'チャーハン餃子セット', price: '＋429円', priceNote: '平日17時まではチャーハン増量無料' },
+                    { name: '温玉ごはんセット', price: '＋242円' },
+                    { name: '丸源餃子セット', price: '＋319円' },
+                    { name: 'からあげセット', price: '＋385円' }
+                ]
+            },
+            {
+                id: 'kids',
+                title: 'お子さまメニュー',
+                shortTitle: 'お子さま',
+                items: [
+                    { name: 'お子さまラーメン（しょうゆ）', price: '209円' },
+                    { name: 'お子さまラーメン（しお）', price: '209円' },
+                    { name: 'お子さまラーメン（とんこつ）', price: '209円' },
+                    { name: '味つけ半たまご入りお子さまラーメン', price: '275円' },
+                    { name: 'お子さまラーメンセット（ポテト・おもちゃ付き）', price: '385円' },
+                    { name: '肉そばデビューセット（おもちゃ付き）', price: '792円' },
+                    { name: '肉そばデビューセット（りんごジュース付き）', price: '792円' },
+                    { name: '離乳食（7か月〜）', price: '429円' }
+                ]
+            },
+            {
+                id: 'dessert',
+                title: 'デザート・ドリンク',
+                shortTitle: 'デザート・飲物',
+                items: [
+                    { name: 'カップソフト（バニラ）', price: '107円' },
+                    { name: 'カップソフト（いちご）', price: '107円' },
+                    { name: 'カップソフト（チョコ）', price: '107円' },
+                    { name: '生ビール', price: '539円' },
+                    { name: 'ひとくち生ビール', price: '319円' },
+                    { name: '瓶ビール', price: '649円' },
+                    { name: 'ビー玉ラムネ', price: '209円' },
+                    { name: 'お子様りんごジュース', price: '107円' }
+                ]
+            }
+        ];
+
+        // 状態管理
+        let activeCategory = 'all';
+        let searchQuery = '';
+        let showPrices = false; // デフォルトはOFF（非表示）
+
+        // DOM要素
+        const categoryTabsEl = document.getElementById('categoryTabs');
+        const menuContainerEl = document.getElementById('menuContainer');
+        const searchInputEl = document.getElementById('searchInput');
+        const clearSearchEl = document.getElementById('clearSearch');
+        const statusBarEl = document.getElementById('statusBar');
+        const emptyStateEl = document.getElementById('emptyState');
+        const resetAllBtnEl = document.getElementById('resetAllBtn');
+        const scrollTopBtnEl = document.getElementById('scrollTopBtn');
+
+        // 価格スイッチ・モーダル関連要素
+        const priceToggleBtnEl = document.getElementById('priceToggleBtn');
+        const priceToggleKnobEl = document.getElementById('priceToggleKnob');
+        const priceToggleStateEl = document.getElementById('priceToggleState');
+        const passwordModalEl = document.getElementById('passwordModal');
+        const passwordFormEl = document.getElementById('passwordForm');
+        const passwordInputEl = document.getElementById('passwordInput');
+        const passwordErrorEl = document.getElementById('passwordError');
+        const closeModalBtnEl = document.getElementById('closeModalBtn');
+        const cancelPasswordBtnEl = document.getElementById('cancelPasswordBtn');
+
+        // トグルスイッチのUI更新
+        function updateToggleUI() {
+            priceToggleBtnEl.setAttribute('aria-checked', String(showPrices));
+            if (showPrices) {
+                priceToggleBtnEl.classList.remove('bg-charcoal/25');
+                priceToggleBtnEl.classList.add('bg-noren');
+                priceToggleKnobEl.classList.remove('translate-x-1');
+                priceToggleKnobEl.classList.add('translate-x-6');
+                priceToggleStateEl.textContent = 'ON';
+                priceToggleStateEl.classList.remove('text-charcoal/50');
+                priceToggleStateEl.classList.add('text-noren');
+            } else {
+                priceToggleBtnEl.classList.remove('bg-noren');
+                priceToggleBtnEl.classList.add('bg-charcoal/25');
+                priceToggleKnobEl.classList.remove('translate-x-6');
+                priceToggleKnobEl.classList.add('translate-x-1');
+                priceToggleStateEl.textContent = 'OFF';
+                priceToggleStateEl.classList.remove('text-noren');
+                priceToggleStateEl.classList.add('text-charcoal/50');
+            }
+        }
+
+        // モーダル開閉制御
+        function openPasswordModal() {
+            passwordInputEl.value = '';
+            passwordErrorEl.classList.add('hidden');
+            passwordModalEl.classList.remove('hidden');
+            setTimeout(() => passwordInputEl.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            passwordModalEl.classList.add('hidden');
+            passwordInputEl.value = '';
+            passwordErrorEl.classList.add('hidden');
+            // 認証されていない場合はOFFのまま維持
+            updateToggleUI();
+        }
+
+        // バッジHTML生成
+        function renderBadge(badge, badgeType) {
+            if (!badge) return '';
+            const colorClass = badgeType === 'spicy'
+                ? 'bg-noren text-white'
+                : 'bg-charcoal text-gold border border-gold/50';
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold tracking-wider shrink-0 ${colorClass}">${badge}</span>`;
+        }
+
+        // アイテムカードHTML生成
+        function renderItemCard(item) {
+            const priceHtml = showPrices && item.price
+                ? `<div class="mt-2.5 pt-2 border-t border-charcoal/10 flex items-baseline justify-between gap-2 pl-1">
+                        <span class="text-xs text-charcoal/50">${item.priceNote ? item.priceNote : '税込'}</span>
+                        <span class="font-serif font-bold text-noren text-base sm:text-lg tracking-wide shrink-0">${item.price}</span>
+                   </div>`
+                : '';
+
+            return `
+                <div class="group bg-white rounded-xl border border-charcoal/10 p-4 shadow-sm hover:shadow-md hover:border-noren/40 transition-all duration-200 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-noren/0 group-hover:bg-noren transition-colors"></div>
+                    <div>
+                        <div class="flex items-start justify-between gap-2 pl-1">
+                            <h4 class="font-serif font-bold text-charcoal text-[15px] sm:text-base leading-snug">
+                                ${item.name}
+                            </h4>
+                            ${renderBadge(item.badge, item.badgeType)}
+                        </div>
+                        ${item.detail ? `<p class="text-xs text-charcoal/65 mt-1.5 pl-1">（${item.detail}）</p>` : ''}
+                        ${item.note ? `<p class="text-xs text-noren/90 mt-1.5 pl-1 font-medium">${item.note}</p>` : ''}
+                    </div>
+                    ${priceHtml}
+                </div>
+            `;
+        }
+
+        // カテゴリータブ描画
+        function renderTabs() {
+            const tabs = [
+                { id: 'all', label: 'すべて' },
+                ...MENU_DATA.map(cat => ({ id: cat.id, label: cat.shortTitle }))
+            ];
+
+            categoryTabsEl.innerHTML = tabs.map(tab => {
+                const isActive = activeCategory === tab.id;
+                return `
+                    <button 
+                        data-cat="${tab.id}"
+                        class="tab-btn whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-bold tracking-wide transition-all border shrink-0 ${
+                            isActive 
+                                ? 'bg-noren text-white border-noren shadow-md' 
+                                : 'bg-white text-charcoal/80 border-charcoal/15 hover:border-noren/50 hover:text-noren'
+                        }"
+                    >
+                        ${tab.label}
+                    </button>
+                `;
+            }).join('');
+
+            // クリックイベント付与
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCategory = btn.dataset.cat;
+                    renderTabs();
+                    renderMenu();
+                });
+            });
+        }
+
+        // 検索マッチ判定
+        function matchesQuery(item, query) {
+            if (!query) return true;
+            const q = query.toLowerCase();
+            const target = [item.name, item.detail || '', item.note || '', item.badge || ''].join(' ').toLowerCase();
+            return target.includes(q);
+        }
+
+        // メニュー描画
+        function renderMenu() {
+            const q = searchQuery.trim();
+            let totalVisibleItems = 0;
+            const sectionsHtml = [];
+
+            MENU_DATA.forEach(cat => {
+                if (activeCategory !== 'all' && activeCategory !== cat.id) return;
+
+                let bodyHtml = '';
+                let catMatchCount = 0;
+
+                if (cat.subgroups) {
+                    const subgroupBlocks = [];
+                    cat.subgroups.forEach(sg => {
+                        const filtered = sg.items.filter(item => matchesQuery(item, q) || (q && sg.name.toLowerCase().includes(q.toLowerCase())));
+                        if (filtered.length > 0) {
+                            catMatchCount += filtered.length;
+                            subgroupBlocks.push(`
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-1.5 h-5 bg-noren rounded-full"></span>
+                                        <h3 class="font-serif text-base sm:text-lg font-bold text-charcoal tracking-wide">${sg.name}</h3>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        ${filtered.map(renderItemCard).join('')}
+                                    </div>
+                                </div>
+                            `);
+                        }
+                    });
+                    if (subgroupBlocks.length > 0) {
+                        bodyHtml = `<div class="space-y-7">${subgroupBlocks.join('')}</div>`;
+                    }
+                } else {
+                    const filtered = cat.items.filter(item => matchesQuery(item, q) || (q && cat.title.toLowerCase().includes(q.toLowerCase())));
+                    if (filtered.length > 0) {
+                        catMatchCount += filtered.length;
+                        bodyHtml = `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                ${filtered.map(renderItemCard).join('')}
+                            </div>
+                        `;
+                    }
+                }
+
+                if (catMatchCount > 0) {
+                    totalVisibleItems += catMatchCount;
+                    const noteHtml = cat.note && (!q || cat.note.toLowerCase().includes(q.toLowerCase()))
+                        ? `<p class="mt-4 text-xs sm:text-sm text-charcoal/75 bg-amber-50/80 border border-gold/30 rounded-lg px-4 py-2.5 leading-relaxed">${cat.note}</p>`
+                        : '';
+
+                    sectionsHtml.push(`
+                        <section id="sec-${cat.id}" class="scroll-mt-32">
+                            <div class="flex items-center justify-between border-b-2 border-charcoal pb-2.5 mb-5">
+                                <h2 class="font-serif text-xl sm:text-2xl font-black text-charcoal tracking-wider flex items-center gap-2.5">
+                                    <span class="inline-block w-2.5 h-2.5 bg-noren rotate-45"></span>
+                                    ${cat.title}
+                                </h2>
+                                <span class="text-xs font-medium text-charcoal/50 bg-charcoal/5 px-2.5 py-1 rounded-full">
+                                    ${catMatchCount}品
+                                </span>
+                            </div>
+                            ${bodyHtml}
+                            ${noteHtml}
+                        </section>
+                    `);
+                }
+            });
+
+            // 結果表示の切り替え
+            if (totalVisibleItems === 0) {
+                menuContainerEl.innerHTML = '';
+                emptyStateEl.classList.remove('hidden');
+                statusBarEl.classList.add('hidden');
+            } else {
+                emptyStateEl.classList.add('hidden');
+                menuContainerEl.innerHTML = sectionsHtml.join('');
+                if (q || activeCategory !== 'all') {
+                    statusBarEl.classList.remove('hidden');
+                    const catLabel = activeCategory === 'all' ? '全カテゴリー' : MENU_DATA.find(c => c.id === activeCategory).title;
+                    statusBarEl.textContent = q
+                        ? `「${q}」の検索結果（${catLabel}）：${totalVisibleItems}件`
+                        : `${catLabel}：${totalVisibleItems}件`;
+                } else {
+                    statusBarEl.classList.add('hidden');
+                }
+            }
+        }
+
+        // トグルスイッチのクリックイベント
+        priceToggleBtnEl.addEventListener('click', () => {
+            if (showPrices) {
+                // ON -> OFF はパスワードなしで即座に非表示
+                showPrices = false;
+                updateToggleUI();
+                renderMenu();
+            } else {
+                // OFF -> ON はパスワード入力モーダルを表示
+                openPasswordModal();
+            }
+        });
+
+        // パスワードフォーム送信
+        passwordFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (passwordInputEl.value === CORRECT_PASSWORD) {
+                showPrices = true;
+                updateToggleUI();
+                closePasswordModal();
+                renderMenu();
+            } else {
+                passwordErrorEl.classList.remove('hidden');
+                passwordInputEl.select();
+            }
+        });
+
+        // モーダル閉じる・キャンセル
+        closeModalBtnEl.addEventListener('click', closePasswordModal);
+        cancelPasswordBtnEl.addEventListener('click', closePasswordModal);
+        passwordModalEl.addEventListener('click', (e) => {
+            if (e.target === passwordModalEl) {
+                closePasswordModal();
+            }
+        });
+
+        // 検索・リセットイベント
+        searchInputEl.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchEl.classList.toggle('hidden', !searchQuery);
+            renderMenu();
+        });
+
+        clearSearchEl.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchEl.classList.add('hidden');
+            renderMenu();
+            searchInputEl.focus();
+        });
+
+        resetAllBtnEl.addEventListener('click', () => {
+            activeCategory = 'all';
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchEl.classList.add('hidden');
+            renderTabs();
+            renderMenu();
+        });
+
+        // スクロールトップボタン表示制御
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                scrollTopBtnEl.classList.remove('opacity-0', 'pointer-events-none');
+                scrollTopBtnEl.classList.add('opacity-100');
+            } else {
+                scrollTopBtnEl.classList.add('opacity-0', 'pointer-events-none');
+                scrollTopBtnEl.classList.remove('opacity-100');
+            }
+        });
+
+        scrollTopBtnEl.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 初期描画
+        updateToggleUI();
+        renderTabs();
+        renderMenu();
+    </script>
+</body>
+</html>
